@@ -1,4 +1,3 @@
-import sys
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -39,6 +38,12 @@ app.add_middleware(
 app.include_router(api_router)
 
 
+@app.get("/health", tags=["Root"])
+def health():
+    """Lightweight health check for uptime monitoring."""
+    return {"status": "ok", "service": "PULSE BRIDGE Healthcare API", "version": "2.0.0"}
+
+
 @app.get("/", tags=["Root"])
 def root():
     return {
@@ -52,3 +57,4 @@ def root():
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("backend.main:app", host=settings.HOST, port=settings.PORT, reload=True)
+
