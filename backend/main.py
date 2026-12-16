@@ -14,6 +14,8 @@ async def lifespan(app: FastAPI):
     print("[INFO] Shutting down PULSE BRIDGE API Backend...")
 
 
+API_VERSION = "2.0.0"
+
 app = FastAPI(
     title="PULSE BRIDGE Healthcare API",
     description=(
@@ -21,14 +23,22 @@ app = FastAPI(
         "Encompassing Medical Report Explanation (EN/UR), Emergency Blood Donor Matching, "
         "and Grounded Doctor Discovery using RAG."
     ),
-    version="2.0.0",
+    version=API_VERSION,
     lifespan=lifespan
 )
 
-# Configure CORS for Next.js Frontend
+# Configure CORS for Next.js Frontend.
+# dict.fromkeys removes duplicates (e.g. when localhost is already in
+# settings) while keeping the configured order.
+cors_origins = list(
+    dict.fromkeys(
+        settings.cors_origin_list
+        + ["http://localhost:3000", "http://127.0.0.1:3000"]
+    )
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origin_list + ["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -41,14 +51,14 @@ app.include_router(api_router)
 @app.get("/health", tags=["Root"])
 def health():
     """Lightweight health check for uptime monitoring."""
-    return {"status": "ok", "service": "PULSE BRIDGE Healthcare API", "version": "2.0.0"}
+    return {"status": "ok", "service": "PULSE BRIDGE Healthcare API", "version": API_VERSION}
 
 
 @app.get("/", tags=["Root"])
 def root():
     return {
         "service": "PULSE BRIDGE Healthcare API",
-        "version": "2.0.0",
+        "version": API_VERSION,
         "status": "ONLINE",
         "docs_url": "/docs"
     }
